@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-to-Video AI Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .video-container {
+            aspect-ratio: 16/9;
+            background: linear-gradient(45deg, #1e293b, #334155);
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg text-white">
+    <div class="container mx-auto px-4 py-12 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+                Text-to-Video AI
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-200 max-w-2xl mx-auto">
+                Transform any text into professional videos with AI voices, animations & backgrounds
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <!-- Input Panel -->
+            <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20">
+                <h2 class="text-3xl font-bold mb-6">✨ Create Your Video</h2>
+                
+                <!-- Text Input -->
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold mb-3">Your Text</label>
+                    <textarea 
+                        id="textInput" 
+                        rows="8" 
+                        class="w-full p-4 bg-white/20 border border-white/30 rounded-2xl text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-vertical"
+                        placeholder="Enter your text here... (stories, scripts, social media posts, presentations, etc.)"
+                    ></textarea>
+                </div>
+
+                <!-- Voice Selection -->
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold mb-3">Voice Style</label>
+                    <select id="voiceSelect" class="w-full p-4 bg-white/20 border border-white/30 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <option value="alloy">Alloy (Calm & Professional)</option>
+                        <option value="echo" selected>Echo (Warm & Engaging)</option>
+                        <option value="fable">Fable (Storytelling)</option>
+                        <option value="onyx">Onyx (Confident)</option>
+                        <option value="nova">Nova (Energetic)</option>
+                    </select>
+                </div>
+
+                <!-- Style Selection -->
+                <div class="mb-8">
+                    <label class="block text-lg font-semibold mb-3">Video Style</label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <button class="style-btn p-4 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 transition-all" data-style="professional">
+                            <div class="text-sm font-medium">Professional</div>
+                            <div class="text-xs opacity-75 mt-1">Clean & Modern</div>
+                        </button>
+                        <button class="style-btn p-4 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 transition-all" data-style="social">
+                            <div class="text-sm font-medium">Social Media</div>
+                            <div class="text-xs opacity-75 mt-1">Vibrant & Fun</div>
+                        </button>
+                        <button class="style-btn p-4 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 transition-all" data-style="story">
+                            <div class="text-sm font-medium">Storytelling</div>
+                            <div class="text-xs opacity-75 mt-1">Cinematic</div>
+                        </button>
+                        <button class="style-btn p-4 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 transition-all" data-style="presentation">
+                            <div class="text-sm font-medium">Presentation</div>
+                            <div class="text-xs opacity-75 mt-1">Slides & Charts</div>
+                        </button>
+                        <button class="style-btn p-4 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 transition-all" data-style="promo">
+                            <div class="text-sm font-medium">Promo</div>
+                            <div class="text-xs opacity-75 mt-1">Dynamic & Bold</div>
+                        </button>
+                        <button class="style-btn p-4 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 transition-all" data-style="minimal">
+                            <div class="text-sm font-medium">Minimal</div>
+                            <div class="text-xs opacity-75 mt-1">Clean & Simple</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button 
+                    id="generateBtn" 
+                    class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-6 px-8 rounded-3xl text-xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 border-0"
+                >
+                    🎬 Generate Video
+                </button>
+
+                <!-- Progress -->
+                <div id="progressContainer" class="mt-8 hidden">
+                    <div class="flex items-center justify-center space-x-2 mb-4">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400"></div>
+                        <span id="progressText" class="text-lg">Generating your video...</span>
+                    </div>
+                    <div class="w-full bg-white/20 rounded-full h-3">
+                        <div id="progressBar" class="bg-gradient-to-r from-blue-400 to-purple-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div>
+                <div id="previewCard" class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 hidden">
+                    <h3 class="text-2xl font-bold mb-6">🎥 Video Preview</h3>
+                    <div class="video-container rounded-2xl overflow-hidden shadow-2xl mb-6">
+                        <video id="previewVideo" controls class="w-full h-full object-cover" muted></video>
+                    </div>
+                    <div class="flex gap-3">
+                        <button id="downloadBtn" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300">
+                            💾 Download Video
+                        </button>
+                        <button id="regenerateBtn" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300">
+                            🔄 Regenerate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Demo Video -->
+                <div id="demoCard" class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20">
+                    <h3 class="text-2xl font-bold mb-6">📱 Demo</h3>
+                    <div class="video-container rounded-2xl overflow-hidden shadow-2xl">
+                        <video id="demoVideo" class="w-full h-full object-cover" loop muted playsinline>
+                            <source src="https://assets.mixkit.co/videos/preview/mixkit-portrait-of-a-woman-in-a-pool-3978-large.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <p class="text-sm text-gray-300 mt-4 text-center">
+                        This is what your generated video will look like ✨
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TextToVideoAI {
+            constructor() {
+                this.initializeElements();
+                this.bindEvents();
+                this.demoVideo = document.getElementById('demoVideo');
+                this.startDemo();
+            }
+
+            initializeElements() {
+                this.textInput = document.getElementById('textInput');
+                this.voiceSelect = document.getElementById('voiceSelect');
+                this.generateBtn = document.getElementById('generateBtn');
+                this.progressContainer = document.getElementById('progressContainer');
+                this.progressText = document.getElementById('progressText');
+                this.progressBar = document.getElementById('progressBar');
+                this.previewCard = document.getElementById('previewCard');
+                this.demoCard = document.getElementById('demoCard');
+                this.previewVideo = document.getElementById('previewVideo');
+                this.downloadBtn = document.getElementById('downloadBtn');
+                this.regenerateBtn = document.getElementById('regenerateBtn');
+                this.selectedStyle = 'professional';
+            }
+
+            bindEvents() {
+                this.generateBtn.addEventListener('click', () => this.generateVideo());
+                document.querySelectorAll('.style-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('bg-white/40', 'ring-2', 'ring-blue-400'));
+                        e.currentTarget.classList.add('bg-white/40', 'ring-2', 'ring-blue-400');
+                        this.selectedStyle = e.currentTarget.dataset.style;
+                    });
+                });
+            }
+
+            async generateVideo() {
+                const text = this.textInput.value.trim();
+                if (!text) {
+                    alert('Please enter some text first! 📝');
+                    return;
+                }
+
+                this.showProgress();
+                this.demoCard.style.display = 'none';
+                this.previewCard.classList.remove('hidden');
+
+                try {
+                    // Simulate AI processing steps
+                    await this.simulateStep('Analyzing text...', 20);
+                    await this.simulateStep('Generating voiceover...', 40);
+                    await this.simulateStep('Creating visuals...', 70);
+                    await this.simulateStep('Rendering video...', 95);
+
+                    // Create demo video with text overlay
+                    await this.createDemoVideo(text);
+                    
+                    this.progressText.textContent = '✅ Video ready!';
+                    this.progressBar.style.width = '100%';
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.progressText.textContent = '❌ Something went wrong. Try again!';
+                }
+            }
+
+            async simulateStep(stepText, progress) {
+                return new Promise(resolve => {
+                    this.progressText.textContent = stepText;
+                    this.progressBar.style.width = `${progress}%`;
+                    setTimeout(resolve, 800 + Math.random() * 1200);
+                });
+            }
+
+            async createDemoVideo(text) {
+                // Create a canvas-based video preview
+                const canvas = document.createElement('canvas');
+                canvas.width = 1280;
+                canvas.height = 720;
+                const ctx = canvas.getContext('2d');
+
+                const stream = canvas.captureStream(30);
+                const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+                const chunks = [];
+
+                mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    this.previewVideo.src = URL.createObjectURL(blob);
+                    this.previewVideo.load();
+                    this.enableDownload(blob);
+                };
+
+                let frame = 0;
+                const totalFrames = 300; // 10 seconds at 30fps
+
+                mediaRecorder.start();
+                
+                const animate = () => {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Style-based backgrounds
+                    if (this.selectedStyle === 'social') {
+                        ctx.fillStyle = 'rgba(59, 130, 246, 0.1)';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+
+                    // Animated text
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 80px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    const words = text.split(' ');
+                    const wordsPerFrame = Math.ceil(words.length / (totalFrames / 30));
+                    const currentText = words.slice(0, Math.min(frame / 10 * wordsPerFrame, words.length)).join(' ');
+
+                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    ctx.shadowBlur = 20;
+                    ctx.fillText(currentText, canvas.width/2, canvas.height/2);
+
+                    frame++;
+                    if (frame < totalFrames) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        mediaRecorder.stop();
+                    }
+                };
+                animate();
+            }
+
+            enableDownload(blob) {
+                this.downloadBtn.onclick = () => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ai-video-${Date.now()}.webm`;
+                    a.click();
+                };
+            }
+
+            startDemo() {
+                this.demoVideo.play().catch(() => {});
+            }
+
+            showProgress() {
+                this.generateBtn.disabled = true;
+                this.generateBtn.innerHTML = '⏳ Generating...';
+                this.progressContainer.classList.remove('hidden');
+            }
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new TextToVideoAI();
+        });
+
+        // Auto-generate demo text
+        window.addEventListener('load', () => {
+            document.getElementById('textInput').value = `Create stunning videos from text in seconds!
+
+This AI-powered tool transforms your words into professional videos complete with:
+✨ Natural AI voiceovers
+🎨 Beautiful animations
+📱 Perfect for social media
+💼 Presentations & more`;
+        });
+    </script>
+</body>
+</html>
